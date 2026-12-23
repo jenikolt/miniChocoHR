@@ -9,6 +9,7 @@ export const VIEWS = {
   main: { pos: [0, 1.42, 0.44], target: [0, 0.88, -1.45], fov: 60, hw: 0.6 },
   door: { pos: [0, 1.42, 0.44], target: [0.8, 1.05, -3.2], fov: 54, hw: 0.85 },
   laptop: { pos: [-0.36, 1.1, 0.12], target: [-0.45, 0.875, -0.5], fov: 40, hw: 0.2 },
+  tray: { pos: [0.1, 1.2, -0.1], target: [0.13, 0.82, -0.735], fov: 42, hw: 0.26 },
   desk: { pos: [0.12, 1.42, 0.2], target: [0.12, 0.76, -0.42], fov: 52, hw: 0.42 },
 };
 export function createStage(canvas, { fpsMax = 60, fpsIdle = 30 } = {}) {

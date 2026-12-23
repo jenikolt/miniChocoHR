@@ -66,8 +66,8 @@ export function createFlow(ctx, W, ui) {
       const id = await choose([...qs.map(q => ({ id: 'q:' + q.id, label: q.label })), { id: 'resume', label: 'Резюме', kind: 'quiet' }, { id: 'test', label: tested ? 'Проверен' : 'Проверить в деле', kind: 'quiet', disabled: tested }, { id: 'end', label: 'Решение', kind: qs.length ? 'quiet' : 'main' }], left > 0 ? `Вопросов осталось: ${left}` : 'Вопросы закончились');
       if (id === 'resume') { await openResume(); continue; }
       if (id === 'test') {
-        const v = await ui.overlay('ov-dec', (b, close) => testWindow(b, VACANCIES, c.applied, close)); if (!v) continue; tested = true; await sayLines(testIntro(c, v)); await stage.setView({ pos: [0.13, 1.2, -0.02], target: [0.13, 0.84, -0.76], fov: 42, hw: 0.27 }, 0.7);
-        const score = Math.min(1, Math.max(0, c.stats[v] + rng.float(-0.08, 0.08))), r = await W.tests.run(v, score); ui.say(r.caption); X.tested = { vacancy: v, caption: r.caption, score }; X.clues.push({ good: score >= 0.55, text: r.caption }); await wait(1); stage.setView(base, 0.7); await sayLines(testReaction(c, v, score)); W.tests.clear(); continue;
+        const v = await ui.overlay('ov-dec', (b, close) => testWindow(b, VACANCIES, c.applied, close)); if (!v) continue; tested = true; await sayLines(testIntro(c, v)); await stage.setView('tray', 0.7);
+        const score = Math.min(1, Math.max(0, c.stats[v] + rng.float(-0.08, 0.08))), r = await W.tests.run(v, score); ui.say(r.caption); X.tested = { vacancy: v, caption: r.caption, score }; X.clues.push({ good: score >= 0.6, text: r.caption }); await wait(1); stage.setView(base, 0.7); await sayLines(testReaction(c, v, score)); W.tests.clear(); continue;
       }
       if (id === 'end') { const d = await ui.overlay('ov-dec', (b, close) => decisionWindow(b, c, X.clues, VACANCIES, X.tested, close)); if (d) return d; continue; }
       const q = id.slice(2); asked.push(q); await sayLines([{ who: 'me', text: qs.find(x => x.id === q).label }]); const a = answer(c, q); await sayLines(a.lines); if (a.clue) { X.clues.push(a.clue); audio.play('tick'); }
