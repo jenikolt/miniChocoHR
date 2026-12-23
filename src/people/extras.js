@@ -1,0 +1,36 @@
+// Мелочи на теле: шарф, сумка, медали, бейдж, пояс с инструментами, плащ фокусника.
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { V, at4, lerp, mixCol, shade, sstep } from './mesher.js';
+import { BI } from './rig.js';
+import { patch } from './body.js';
+import { bowTie } from './outfit.js';
+
+const PI = Math.PI, rbox = (w, h, d, r = 0.008) => new RoundedBoxGeometry(w, h, d, 2, r);
+export function accessories(ctx) {
+  const { m, M, S, look, tb } = ctx, T = M.T, nr = M.neckR, o = look.outfit, has = n => look.extras.includes(n), chest = { bone: BI.chest };
+  const card = (x, y, w, h, off, color, rough = 0.6, metal = 0) => patch(m, S, (u, v) => [x + lerp(-w / 2, w / 2, u), y + lerp(-h / 2, h / 2, v)], off, { nu: 4, nv: 4, bone: BI.chest, color, rough, metal });
+  if (has('bowtie') && !['shirt', 'vest'].includes(o.type)) bowTie(ctx, look.archetype === 'magician' ? '#c5281f' : o.tie);
+  if (has('scarf')) {
+    const c = o.scarf, c2 = mixCol(c, '#fff', 0.55), strip = (p, u, v, C) => { C.copy(shade(c, 1)); if (Math.floor(v * 14) % 4 === 0) C.copy(c2); };
+    for (let k = 0; k < 2; k++) m.grid(30, 9, (u, v, p) => { const a = u * 2 * PI, q = v * 2 * PI, r = nr * 1.42 + k * 0.004 + Math.sin(q) * 0.017, n = Math.sin(a * 5 + k) * 0.002; p.set(Math.sin(a) * (r + n), T * 0.985 + k * 0.024 - 0.012 + Math.cos(q) * 0.016 - Math.cos(a - 0.4) * 0.012, Math.cos(a) * (r + n) * 1.02 - 0.004); }, { ...chest, rough: 0.95, color: (p, u, v, C) => { C.copy(shade(c, 1)); if (Math.floor(u * 22) % 5 === 0) C.copy(c2); } });
+    patch(m, S, (u, v) => [0.036 + lerp(-0.028, 0.028, u) + (1 - v) * 0.014, lerp(0.42, 0.95, v) * T], 0.017, { nu: 6, nv: 30, bone: tb, rough: 0.95, color: strip }); patch(m, S, (u, v) => [0.008 + lerp(-0.026, 0.026, u) - (1 - v) * 0.02, lerp(0.56, 0.95, v) * T], 0.024, { nu: 6, nv: 24, bone: tb, rough: 0.95, color: strip });
+  }
+  if (has('medals')) { [[0.062, '#c5281f', '#f0dfbd'], [0.09, '#d8a640', '#7a3b34'], [0.118, '#3f8f7a', '#f0dfbd']].forEach(([x, a, b], i) => { const y = (0.72 - i * 0.004) * T; card(x, y, 0.021, 0.03, 0.007, a); card(x, y, 0.007, 0.03, 0.009, b); const p = S.front(x, y - 0.026, 0.009); m.ball(0.0115, p, { ...chest, color: '#d9a441', metal: 0.9, rough: 0.3, seg: 10, rings: 6 }, 1, 1, 0.35); }); }
+  if (has('badge')) { for (const s of [1, -1]) m.tube([S.front(s * nr * 1.3, 0.95 * T, 0.012), S.front(s * 0.045, 0.75 * T, 0.013), S.front(0.0, 0.53 * T, 0.014)], 0.0028, { ...chest, color: '#3f7a6a' }); card(0, 0.475 * T, 0.062, 0.084, 0.016, '#f8f2e4', 0.4); card(0, 0.515 * T, 0.056, 0.014, 0.018, '#c5281f'); card(-0.013, 0.465 * T, 0.024, 0.03, 0.018, '#8fb0a8'); card(0.015, 0.475 * T, 0.02, 0.004, 0.018, '#5a4a40'); card(0.015, 0.455 * T, 0.02, 0.004, 0.018, '#5a4a40'); }
+  if (has('pens')) ['#c5281f', '#2f5f9a', '#2b2b30'].forEach((c, i) => { const x = 0.083 + i * 0.0125, p = S.front(x, 0.665 * T, 0.006), q = S.front(x, 0.715 * T, 0.008); m.tube([p, q], 0.0036, { ...chest, color: c, rough: 0.35, seg: 7 }); m.ball(0.0038, q, { ...chest, color: '#d8c9a0', metal: 0.7, rough: 0.3, seg: 7, rings: 5 }); });
+  if (has('whistle')) { for (const s of [1, -1]) m.tube([S.front(s * nr * 1.32, 0.945 * T, 0.01), S.front(s * 0.04, 0.8 * T, 0.011), S.front(0, 0.63 * T, 0.012)], 0.0025, { ...chest, color: '#c5281f' }); const p = S.front(0.006, 0.61 * T, 0.018); m.ball(0.013, p, { ...chest, color: '#d8a640', metal: 0.8, rough: 0.3 }, 1, 1, 0.7); m.add(rbox(0.026, 0.009, 0.012, 0.002), at4([p.x + 0.014, p.y + 0.008, p.z]), { ...chest, color: '#d8a640', metal: 0.8, rough: 0.3 }); }
+  if (has('headphones')) { const y = 0.985 * T; m.tube(Array.from({ length: 11 }, (_, i) => { const a = lerp(0.75, 2 * PI - 0.75, i / 10); return [Math.sin(a) * nr * 1.75, y + 0.01 - Math.cos(a) * 0.02, Math.cos(a) * nr * 1.7 - 0.005]; }), 0.0065, { ...chest, color: '#2b2730', rough: 0.4, steps: 34 }); for (const s of [1, -1]) { const p = [s * nr * 1.2, y - 0.006, nr * 1.45]; m.add(new THREE.CylinderGeometry(0.032, 0.032, 0.02, 20), at4(p, [1.25, 0, -s * 0.5]), { ...chest, color: '#2b2730', rough: 0.4 }); m.add(new THREE.CylinderGeometry(0.024, 0.024, 0.024, 20), at4(p, [1.25, 0, -s * 0.5]), { ...chest, color: '#d9902f', rough: 0.5 }); } }
+  if (has('bag')) {
+    const c = o.shoes === '#1f1a1a' ? '#8a5a34' : '#6b3d25', sh = M.jx * 0.62, strap = back => patch(m, S, (u, v) => { const x = lerp(-sh, M.hip * 0.92, v), y = lerp(0.955 * T, 0.03, v); return [x + (u - 0.5) * 0.022, y + (u - 0.5) * 0.014]; }, 0.0125, { nu: 4, nv: 30, bone: tb, back, color: shade(c, 0.8), rough: 0.55 }); strap(false); strap(true);
+    const x = M.hip + 0.05, b = { bone: BI.hips, rough: 0.55 }; m.add(rbox(0.075, 0.17, 0.23, 0.02), at4([x, -0.015, 0.0], [0, 0, 0.06]), { ...b, color: c }); m.add(rbox(0.085, 0.09, 0.236, 0.018), at4([x + 0.003, 0.035, 0], [0, 0, 0.06]), { ...b, color: shade(c, 0.82) }); m.ball(0.012, [x + 0.045, -0.005, 0], { ...b, color: '#d8a640', metal: 0.85, rough: 0.3 });
+    if (has('thermos')) { m.add(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 18), at4([x, 0.1, 0.065]), { ...b, color: '#c5281f', rough: 0.3 }); m.add(new THREE.CylinderGeometry(0.024, 0.03, 0.045, 18), at4([x, 0.21, 0.065]), { ...b, color: '#e9e0cc', rough: 0.3 }); }
+  }
+  if (has('backpack')) { const c = o.tie; for (const s of [1, -1]) patch(m, S, (u, v) => [s * (lerp(0.07, 0.102, u) + 0.018 * (1 - v)), lerp(0.42, 0.925, v) * T], 0.013, { nu: 5, nv: 20, bone: tb, color: shade(c, 0.75) }); const b = { bone: BI.pack, color: c, rough: 0.85 }, z = -0.115; m.add(rbox(0.27, 0.36, 0.13, 0.05), at4([0, 0.6 * T, z - 0.06]), b); m.add(rbox(0.2, 0.15, 0.05, 0.02), at4([0, 0.47 * T, z - 0.135]), { ...b, color: shade(c, 0.8) }); }
+  if (has('tools')) { const y = 0.05, b = { bone: BI.hips, rough: 0.6 }; for (const s of [1, -1]) { m.add(rbox(0.05, 0.1, 0.09, 0.012), at4([s * (M.hip + 0.022), y - 0.03, 0.02]), { ...b, color: '#8a5a34' }); } m.add(new THREE.CylinderGeometry(0.008, 0.009, 0.15, 10), at4([-(M.hip + 0.024), y + 0.045, 0.03], [0.1, 0, 0]), { ...b, color: '#c48a4f' }); m.add(rbox(0.024, 0.026, 0.075, 0.005), at4([-(M.hip + 0.024), y + 0.115, 0.036]), { ...b, color: '#8f8f8c', metal: 0.8, rough: 0.35 }); m.add(new THREE.CylinderGeometry(0.009, 0.009, 0.1, 10), at4([M.hip + 0.024, y + 0.04, 0.035]), { ...b, color: '#e2b23c', rough: 0.4 }); }
+  if (has('cape')) {
+    // Плащ: алая подкладка внутри, чёрный верх снаружи
+    for (const inner of [1, 0]) m.grid(26, 22, (u, v, p) => { const a = lerp(0.26, 0.74, u), y = lerp(0.955 * T, 0.0, v), uu = (a + 0.5) % 1; S.at(uu, S.sAt(Math.max(y, 0.02)), p, 0.012 + 0.05 * v + (inner ? 0 : 0.006) + 0.012 * v * Math.sin(u * 30)); p.y = y; }, { wrap: false, out: V(0, 0, inner ? 1 : -1), bone: p => { const k = sstep(0.1 * T, 0.6 * T, p.y); return [BI.chest, k, BI.hips, 1 - k]; }, color: inner ? '#c5281f' : '#221c28', rough: 0.5 });
+    m.grid(26, 8, (u, v, p) => { const a = PI + (u - 0.5) * 2 * (PI - 0.75), q = v * 2 * PI, up = Math.cos(q) * 0.5 + 0.5, r = nr * 1.6 + up * 0.03 + Math.sin(q) * 0.004; p.set(Math.sin(a) * r, 0.945 * T + up * 0.085 * (0.6 + 0.4 * Math.sin(u * PI)), Math.cos(a) * r - 0.004); }, { wrap: false, bone: BI.chest, color: (p, u, v, C) => { C.set(v > 0.5 ? '#c5281f' : '#221c28'); }, rough: 0.5 });
+  }
+}

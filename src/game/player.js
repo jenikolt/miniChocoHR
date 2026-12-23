@@ -52,7 +52,7 @@ export function createPlayer(ctx, sex) {
   }
   // Пропуск на груди
   const pass = canvasTex(256, 160, (g, w, h) => { g.fillStyle = '#f6efdf'; g.fillRect(0, 0, w, h); g.fillStyle = '#7fae9b'; g.fillRect(0, 0, w, 44); g.fillStyle = '#35190e'; g.font = '30px "Dela Gothic One"'; g.fillText('ТВИПС', 14, 34); g.font = '600 25px "Golos Text"'; g.fillText('Отдел кадров', 14, 86); g.fillText('ПРАВОМОЧЕН', 14, 126); });
-  mesh(new THREE.PlaneGeometry(0.062, 0.039), M('#fff', { map: pass, roughness: 0.4 }), { pos: [0.115, 0.95, frontZ(0.66) + 0.004], rot: [-0.1, Math.PI + 0.62, 0], parent: torso, cast: false }).material.side = THREE.DoubleSide;
+  mesh(new THREE.PlaneGeometry(0.062, 0.039), M('#fff', { map: pass, roughness: 0.4 }), { pos: [0.12, 0.93, -0.158], rot: [0, Math.PI - 0.6, 0], parent: torso, cast: false }).material.side = THREE.DoubleSide;
 
   // ——— Руки
   const arms = {}; const tmp = { a: V(), b: V(), t: V(), n: V(), bn: V(), up: V(0, 1, 0) };

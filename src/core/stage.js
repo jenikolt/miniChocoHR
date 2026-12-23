@@ -14,14 +14,14 @@ export const VIEWS = {
 };
 export function createStage(canvas, { fpsMax = 60, fpsIdle = 30 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#2a1a14');
   const pm = new THREE.PMREMGenerator(renderer), env = new RoomEnvironment(); scene.environment = pm.fromScene(env, 0.04).texture; scene.environmentIntensity = 0.35; pm.dispose();
   const camera = new THREE.PerspectiveCamera(50, 1, 0.03, 40);
   const pos = new THREE.Vector3(), tgt = new THREE.Vector3(), q = new THREE.Vector3(); let fov = 50, hw = 0.6, move = null, viewName = '';
   const look = { x: 0, y: 0, tx: 0, ty: 0, limX: 0.75, limY: 0.4 }; let shake = 0, time = 0;
-  let dpr = Math.min(devicePixelRatio || 1, 2), slow = 0, activeUntil = 0;
+  let shadowTick = 0; let dpr = Math.min(devicePixelRatio || 1, 2), slow = 0, activeUntil = 0;
   const updaters = new Set(), beforeRender = new Set();
 
   function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; wake(); }
@@ -41,7 +41,9 @@ export function createStage(canvas, { fpsMax = 60, fpsIdle = 30 } = {}) {
     camera.fov = Math.min(Math.max(fov, need), 88); camera.updateProjectionMatrix();
   }
   let last = performance.now(), acc = 0, raf = 0, running = false;
-  function step(dt) { time += dt; updateTweens(dt); for (const f of updaters) f(dt, time); applyCamera(dt); for (const f of beforeRender) f(renderer, dt); renderer.render(scene, camera); }
+  function step(dt) { time += dt; updateTweens(dt); for (const f of updaters) f(dt, time); applyCamera(dt); for (const f of beforeRender) f(renderer, dt);
+    // Тени: при движении через кадр, в покое раз в 6 кадров — это почти половина вызовов отрисовки
+    if (shadowTick++ % (tweensActive() || time < activeUntil ? 2 : 6) === 0) renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }
   function frame(now) {
     raf = requestAnimationFrame(frame); const dt = (now - last) / 1000; last = now; acc += dt;
     const cap = tweensActive() || time < activeUntil ? fpsMax : fpsIdle; if (acc < 1 / cap - 0.003) return;
