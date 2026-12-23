@@ -11,6 +11,8 @@ const TIMBRE = {
   squeaky: { gain: 0.6, f0: 232, scale: 1.24, q: 8, mix: [0.85, 0.8, 0.4], breath: 0.04, vib: 24, lp: 5200 },
   robot: { gain: 0.92, f0: 128, scale: 1, q: 13, mix: [1, 0.85, 0.5], breath: 0, vib: 0, lp: 4400, robot: true }
 };
+// Общая громкость речи относительно эффектов и музыки: 1 — исходная
+const LOUDNESS = 0.7;
 const MAX = 7, num = (x, d, lo, hi) => Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d;
 
 // Чистая функция: текст → расписание. Её же проверяет node-тест.
@@ -48,7 +50,7 @@ export function contour(end, k) {
 
 export function speak(eng, voice, text, p = plan(voice, text)) {
   if (!p.items.length) return null;
-  const { T, items, duration } = p, v = eng.voice('voice', { gain: T.gain, jitter: 0 }), ac = eng.ac, t0 = v.t0, t1 = t0 + duration, pitch = num(voice?.pitch, 1, 0.5, 2), body = 1 + (pitch - 1) * 0.22;
+  const { T, items, duration } = p, v = eng.voice('voice', { gain: T.gain * LOUDNESS, jitter: 0 }), ac = eng.ac, t0 = v.t0, t1 = t0 + duration, pitch = num(voice?.pitch, 1, 0.5, 2), body = 1 + (pitch - 1) * 0.22;
   const node = (g, to) => { const n = ac.createGain(); n.gain.value = g; n.connect(to); return n; };
   const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = T.lp; lp.Q.value = 0.4; lp.connect(v.out);
   let mouthOut = lp, ring; if (T.robot) { ring = node(0.6, lp); mouthOut = ring; }
