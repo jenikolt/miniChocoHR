@@ -50,17 +50,13 @@ export function createPlayer(ctx, sex) {
     g.computeVertexNormals(); mesh(g, M('#fff', { map: tie, side: THREE.DoubleSide, roughness: 0.45 }), { parent: torso }); sphere(0.021, M('#c5281f', { roughness: 0.45 }), { pos: [0, 1.045, frontZ(0.85) - 0.012], scale: [1.05, 0.85, 0.7], parent: torso });
     for (const s of [-1, 1]) mesh(new THREE.ConeGeometry(0.034, 0.08, 3), shirtMat, { pos: [s * 0.045, 1.045, -0.115], rot: [0.3, s * 0.3, s * 2.2], scale: [1, 1, 0.25], parent: torso });
   }
-  // Пропуск на груди
-  const pass = canvasTex(256, 160, (g, w, h) => { g.fillStyle = '#f6efdf'; g.fillRect(0, 0, w, h); g.fillStyle = '#7fae9b'; g.fillRect(0, 0, w, 44); g.fillStyle = '#35190e'; g.font = '30px "Dela Gothic One"'; g.fillText('ТВИПС', 14, 34); g.font = '600 25px "Golos Text"'; g.fillText('Отдел кадров', 14, 86); g.fillText('ПРАВОМОЧЕН', 14, 126); });
-  mesh(new THREE.PlaneGeometry(0.062, 0.039), M('#fff', { map: pass, roughness: 0.4 }), { pos: [0.12, 0.93, -0.158], rot: [0, Math.PI - 0.6, 0], parent: torso, cast: false }).material.side = THREE.DoubleSide;
-
   // ——— Руки
   const arms = {}; const tmp = { a: V(), b: V(), t: V(), n: V(), bn: V(), up: V(0, 1, 0) };
   for (const side of ['r', 'l']) {
     const s = side === 'r' ? 1 : -1, hand = group({ parent: root }), h = model('hand_r'); hand.add(h); if (s < 0) h.scale.x = -1;
     const bones = {}; h.traverse(o => { if (o.isBone) { bones[o.name] = o; o.userData.q = o.quaternion.clone(); } if (o.isMesh) { const n = o.material.name; o.material = /nail/.test(n) ? nail : skin; o.frustumCulled = false; if (s < 0) { o.material = o.material.clone(); o.material.side = THREE.DoubleSide; } } });
     const g = new THREE.BufferGeometry(), n = (RINGS + 1) * (SEG + 1); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    const uv = new Float32Array(n * 2), idx = []; for (let j = 0; j <= RINGS; j++) for (let i = 0; i <= SEG; i++) { const q = j * (SEG + 1) + i; uv[q * 2] = i / SEG; uv[q * 2 + 1] = j / RINGS * 1.4; if (j < RINGS && i < SEG) idx.push(q, q + 1, q + SEG + 1, q + 1, q + SEG + 2, q + SEG + 1); }
+    const uv = new Float32Array(n * 2), idx = []; for (let j = 0; j <= RINGS; j++) for (let i = 0; i <= SEG; i++) { const q = j * (SEG + 1) + i; uv[q * 2] = i / SEG; uv[q * 2 + 1] = j / RINGS * 1.4; if (j < RINGS && i < SEG) idx.push(q, q + SEG + 1, q + 1, q + 1, q + SEG + 1, q + SEG + 2); }
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx);
     const sm = sleeveMat.clone(); sm.side = THREE.DoubleSide; const sleeve = mesh(g, sm, { parent: root }); sleeve.frustumCulled = false;
     const cuff = mesh(new THREE.CylinderGeometry(0.043, 0.041, 0.034, 20, 1, true), M(female ? '#f6ead2' : '#f7efdd', { side: THREE.DoubleSide }), { rot: [Math.PI / 2, 0, 0], pos: [0, 0.002, 0.062], scale: [1, 1, 0.82], parent: hand });
