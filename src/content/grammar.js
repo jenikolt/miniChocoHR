@@ -48,8 +48,12 @@ export function declSurname(m, sex) {
   return sex === 'f' ? row(m, ['а', 'ой', 'ой', 'у', 'ой', 'ой']) : row(m, ['', 'а', 'у', 'а', 'ым', 'е']);
 }
 
+// «^» — строка только для кабинета, «~» — только для видеосвязи; у писем то же значит door: true.
+export const suits = (pool, c) => pool.filter(t => (typeof t === 'string' ? t[0] !== (c.channel === 'video' ? '^' : '~') : !(t.door && c.channel === 'video'))).map(t => (typeof t === 'string' ? t.replace(/^[~^]/, '') : t));
+
 // Выбор без повторов внутри смены: общая для смены перестановка, номер кандидата — сдвиг по ней.
 export function pickVar(pool, key, c) {
+  pool = suits(pool, c);
   if (c.facts.quirk === 'noyes') { const p = pool.filter(t => typeof t !== 'string' || !/(^|[^а-яё])да([^а-яё]|$)/i.test(t)); if (p.length) pool = p; }
   if (pool.length === 1) return pool[0];
   return makeRng(hash(c.facts.shift, key)).shuffle(pool)[c.facts.turn % pool.length];

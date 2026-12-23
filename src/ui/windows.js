@@ -18,15 +18,17 @@ export function resumeWindow(box, c, photo, mark) {
   for (const s of c.resume.sections) { el('h3', '', s.h, box); const ul = el('ul', '', null, box); s.items.forEach(x => el('li', '', x, ul)); } if (c.resume.stampNote) el('p', 'note', c.resume.stampNote, box); if (mark != null) el('div', 'mark ' + (mark ? 'yes' : 'no'), mark ? 'ПРИНЯТ' : 'НЕ НАШ', box);
 }
 export const years = n => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'год' : a > 1 && a < 5 && (b < 12 || b > 14) ? 'года' : 'лет'; };
+// Название вакансии; у срочных пометка
+const title = (v, need, b) => { const t = el('b', '', v.short, b); if (need?.includes(v.id)) el('i', '', 'Горит', t); };
 /** Карточка решения: улики и шесть цехов */
-export function decisionWindow(box, c, clues, vacancies, tested, close) {
+export function decisionWindow(box, c, clues, vacancies, tested, need, close) {
   box.classList.add('decision'); el('h2', '', `Куда ${c.sex === 'f' ? 'её' : 'его'}?`, box); el('p', 'goal', `${c.name}. Просится: ${vacancies.find(v => v.id === c.applied).title}.`, box);
   const n = el('ul', 'clues', null, box); if (!clues.length) el('li', '', 'Заметок нет. Решайте сердцем и печатью.', n); clues.forEach(k => el('li', k.good ? 'good' : 'bad', k.text, n));
-  const g = el('div', 'vac', null, box); vacancies.forEach(v => { const b = button(v.id === c.applied ? 'asked' : '', null, () => close({ type: 'hire', vacancy: v.id }), g); el('b', '', v.short, b); el('span', '', v.duty, b); if (tested?.vacancy === v.id) el('em', '', tested.caption, b); });
-  button('btn no', 'Отказать', () => close({ type: 'reject' }), box);
+  const g = el('div', 'vac', null, box); vacancies.forEach(v => { const b = button(v.id === c.applied ? 'asked' : '', null, () => close({ type: 'hire', vacancy: v.id }), g); title(v, need, b); el('span', '', v.duty, b); if (tested?.vacancy === v.id) el('em', '', tested.caption, b); });
+  const row = el('div', 'rejects', null, box); button('btn no', 'Отказать', () => close({ type: 'reject' }), row); button('btn', 'Вы из-за забора!', () => close({ type: 'accuse' }), row);
 }
-export function testWindow(box, vacancies, applied, close) {
-  box.classList.add('decision'); el('h2', '', 'Что проверяем?', box); el('p', 'goal', 'Поднос один, попытка тоже.', box); const g = el('div', 'vac', null, box); vacancies.forEach(v => { const b = button(v.id === applied ? 'asked' : '', null, () => close(v.id), g); el('b', '', v.short, b); el('span', '', v.duty, b); });
+export function testWindow(box, vacancies, applied, need, close) {
+  box.classList.add('decision'); el('h2', '', 'Что проверяем?', box); el('p', 'goal', 'Поднос один, попытка тоже.', box); const g = el('div', 'vac', null, box); vacancies.forEach(v => { const b = button(v.id === applied ? 'asked' : '', null, () => close(v.id), g); title(v, need, b); el('span', '', v.duty, b); });
 }
 export function reportWindow(box, r, S, photo, onAgain) {
   box.classList.add('paper'); el('div', 'mast', 'Правая палочка', box); el('div', 'sub', 'Орган завкома завода ТВИПС. Выходит по мере необходимости', box); el('h2', '', r.title, box);

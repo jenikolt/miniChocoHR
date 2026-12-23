@@ -8,7 +8,7 @@ import { createPlayer } from './game/player.js'; import { createPaper, portrait 
 const PLAYER_LOOK = { f: { seed: 11, age: 38 }, m: { seed: 5, age: 42 } }, nextFrame = () => new Promise(r => setTimeout(r, 0));
 async function boot() {
   const params = new URLSearchParams(location.search), canvas = document.getElementById('c'), stage = createStage(canvas), audio = createAudio();
-  const ctx = { stage, scene: stage.scene, audio, rng: makeRng(), seed: +params.get('seed') || (Math.random() * 2 ** 31) | 0, tween: tw.tween, to: tw.to, wait: tw.wait, ease: tw.ease }, ui = createUI(ctx), W = {};
+  const ctx = { stage, scene: stage.scene, audio, rng: makeRng(), seed: +params.get('seed') || (Math.random() * 2 ** 31) | 0, channel: params.get('channel') || undefined, tween: tw.tween, to: tw.to, wait: tw.wait, ease: tw.ease }, ui = createUI(ctx), W = {};
   ctx.say = t => ui.say(t); ctx.emit = (e, d) => { if (e === 'lamp') W.lights?.lampOn(d); };
   await Promise.all(['16px "Dela Gothic One"', '16px "Golos Text"', '600 16px "Golos Text"', '600 16px Caveat'].map(f => document.fonts.load(f, 'Аa')));
   await loadTextures(); await loadModels(); await nextFrame();

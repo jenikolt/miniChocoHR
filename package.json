@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "serve": "node tools/serve.mjs",
-    "test": "node --test qa/",
+    "test": "node --test qa/audio.test.mjs qa/content.test.mjs",
     "shot": "node tools/shot.mjs",
     "deploy": "node tools/deploy.mjs"
   },

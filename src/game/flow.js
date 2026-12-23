@@ -1,12 +1,15 @@
 // Сценарий смены: письмо → встреча → разговор → тест → штамп → последствия.
 import * as THREE from 'three';
 import { makeRng } from '../core/rng.js';
-import { VACANCIES, answer, dayReport, decide, eventFor, introMails, makeCandidate, questionsFor, startState, testIntro, testReaction } from '../content/index.js';
+import { VACANCIES, ambientMail, answer, applyDecision, dayReport, decide, eventFor, introMails, makeCandidate, questionsFor, startState, testIntro, testReaction } from '../content/index.js';
 import { createPerson, createVideoCall, randomLook } from '../people/index.js';
 import { portrait } from './paper.js';
 import { decisionWindow, mailWindow, reportWindow, resumeWindow, testWindow } from '../ui/windows.js';
 
 export const SHIFT = 7, MAX_Q = 3;
+// Прошлая смена хранится, чтобы письма и странности меньше повторялись
+const PREV = 'chocohr-prev', loadPrev = () => { try { return JSON.parse(localStorage.getItem(PREV)); } catch { return null; } };
+const savePrev = S => { try { localStorage.setItem(PREV, JSON.stringify({ day: S.day, deck: S.deck, seen: S.seen })); } catch { /* не важно */ } };
 const PATH_IN = [[1.45, -4.2], [1.05, -2.6], [0.5, -1.75]], PATH_OUT = [[0.5, -1.75], [1.05, -2.6], [1.45, -4.2], [1.45, -5.2]];
 
 export function createFlow(ctx, W, ui) {
@@ -66,35 +69,36 @@ export function createFlow(ctx, W, ui) {
       const id = await choose([...qs.map(q => ({ id: 'q:' + q.id, label: q.label })), { id: 'resume', label: 'Резюме', kind: 'quiet' }, { id: 'test', label: tested ? 'Проверен' : 'Проверить в деле', kind: 'quiet', disabled: tested }, { id: 'end', label: 'Решение', kind: qs.length ? 'quiet' : 'main' }], left > 0 ? `Вопросов осталось: ${left}` : 'Вопросы закончились');
       if (id === 'resume') { await openResume(); continue; }
       if (id === 'test') {
-        const v = await ui.overlay('ov-dec', (b, close) => testWindow(b, VACANCIES, c.applied, close)); if (!v) continue; tested = true; await sayLines(testIntro(c, v)); await stage.setView('tray', 0.7);
+        const v = await ui.overlay('ov-dec', (b, close) => testWindow(b, VACANCIES, c.applied, S.need, close)); if (!v) continue; tested = true; await sayLines(testIntro(c, v)); await stage.setView('tray', 0.7);
         const score = Math.min(1, Math.max(0, c.stats[v] + rng.float(-0.08, 0.08))), r = await W.tests.run(v, score); ui.say(r.caption); X.tested = { vacancy: v, caption: r.caption, score }; X.clues.push({ good: score >= 0.6, text: r.caption }); await wait(1); stage.setView(base, 0.7); await sayLines(testReaction(c, v, score)); W.tests.clear(); continue;
       }
-      if (id === 'end') { const d = await ui.overlay('ov-dec', (b, close) => decisionWindow(b, c, X.clues, VACANCIES, X.tested, close)); if (d) return d; continue; }
+      if (id === 'end') { const d = await ui.overlay('ov-dec', (b, close) => decisionWindow(b, c, X.clues, VACANCIES, X.tested, S.need, close)); if (d) return d; continue; }
       const q = id.slice(2); asked.push(q); await sayLines([{ who: 'me', text: qs.find(x => x.id === q).label }]); const a = answer(c, q); await sayLines(a.lines); if (a.clue) { X.clues.push(a.clue); audio.play('tick'); }
     }
   }
   async function verdict(X, d) {
     const { c } = X, ok = d.type === 'hire', st = W.desk.stamps[ok ? 'approve' : 'reject']; await stage.setView('desk', 0.6); const target = W.paper.home.clone().add(new THREE.Vector3(0.02, 0.004, 0.04));
     await W.player.stamp(st, target, () => { X.mark = ok; W.paper.stamp(ok); audio.play(ok ? 'stampOk' : 'stampNo'); }); await wait(0.35); await stage.setView(X.video ? 'laptop' : 'main', 0.6);
-    const r = decide(c, d, S); S.log.push({ name: c.name, hired: ok, vacancy: d.vacancy, verdict: r.verdict, spy: c.spy }); S.marks[X.index] = ok ? 'yes' : 'no'; ui.setDots(S.marks);
-    W.decor.onEvent(ok ? 'hire' : 'reject', { name: c.name, photo: X.photo, vacancy: d.vacancy }); if (c.spy && !ok) W.decor.onEvent('spy', { name: c.name }); if (ok) { W.factory.setMood?.(c.spy ? 'alarm' : 'party'); wait(9).then(() => W.factory.setMood?.('norm')); }
-    await sayLines(r.lines); (r.mails ?? []).forEach((m, i) => wait(7 + i * 6 + rng.float(0, 4)).then(() => addMail(m)));
+    const r = decide(c, d, S); applyDecision(S, c, d, r); S.log.push({ name: c.name, hired: ok, vacancy: d.vacancy, verdict: r.verdict, spy: c.spy }); S.marks[X.index] = ok ? 'yes' : 'no'; ui.setDots(S.marks);
+    W.decor.onEvent(ok ? 'hire' : 'reject', { name: c.name, photo: X.photo, vacancy: VACANCIES.find(v => v.id === d.vacancy)?.short, sex: c.sex }); if (c.spy && !ok) W.decor.onEvent('spy', { name: c.name }); if (ok) { W.factory.setMood?.(c.spy ? 'alarm' : 'party'); wait(9).then(() => W.factory.setMood?.('norm')); }
+    await sayLines(r.lines); for (const m of r.mails ?? []) S.later.push({ m, at: X.index + (m.after ?? 0) });
   }
 
   async function candidate(i) {
-    const c = makeCandidate(makeRng((ctx.seed + i * 7919) >>> 0), { day: 1, index: i, used: S.used }); if (ctx.force) Object.assign(c, ctx.force); S.used?.push?.(c.name); const m = addMail(c.mail), X = { c, index: i, clues: [], video: c.channel === 'video' }; S.marks[i] = 'now'; ui.setDots(S.marks); ui.setWho(`Кандидат ${i + 1} из ${SHIFT}`); cur = null;
+    const c = makeCandidate(rng, { day: S.day, index: i, state: S, channel: ctx.channel }); const m = addMail(c.mail), X = { c, index: i, clues: [], video: c.channel === 'video' }; S.marks[i] = 'now'; ui.setDots(S.marks); ui.setWho(`Кандидат ${i + 1} из ${SHIFT}`); cur = null;
     let ready; const go = new Promise(r => (ready = r)); invite = { mail: m, run: () => { ui.pick('go'); ready(); } };
     for (;;) { const id = await choose([{ id: 'go', label: 'Пригласить', sub: c.name, kind: 'main' }, { id: 'mail', label: 'Прочитать письмо', kind: 'quiet' }], 'Новый отклик'); if (id === 'mail') { await openMail(); continue; } if (id === 'go') break; }
-    invite = null; mailOpen?.close(); m.read = true; badge(); X.person = createPerson(ctx, randomLook(makeRng(c.seed), { sex: c.sex, age: c.age, archetype: c.archetype })); X.anchor = lookFrom(X.person); X.photo = portrait(stage, X.person); W.paper.set(c, X.photo); cur = X; void go;
+    invite = null; mailOpen?.close(); m.read = true; badge(); X.person = createPerson(ctx, randomLook(makeRng(c.seed), { sex: c.sex, age: c.age, archetype: c.archetype })); X.anchor = lookFrom(X.person); if (c.mood) X.person.mood(c.mood); X.photo = portrait(stage, X.person); W.paper.set(c, X.photo); cur = X; void go;
     if (X.video) await enterByVideo(X); else await enterByDoor(X); X.delivered = true; W.btnRes.disabled = false; const d = await interview(X); await verdict(X, d); await leave(X); cur = null;
   }
   async function between(i) {
-    S.hour = 9 + (i + 1) * (9 / SHIFT); const e = eventFor(rng, S); if (!e) { await wait(1.2); return; } if (e.sound) audio.play(e.sound); if (e.factoryMood) W.factory.setMood?.(e.factoryMood); await sayLines(e.lines.map(l => ({ who: 'sys', ...l }))); if (e.mail) addMail(e.mail); if (e.factoryMood) wait(5).then(() => W.factory.setMood?.('norm'));
+    S.hour = 9 + (i + 1) * (9 / SHIFT); const last = i === SHIFT - 1, due = S.later.filter(x => last || x.at <= i); S.later = S.later.filter(x => !due.includes(x)); due.forEach((x, k) => wait(2 + k * 4).then(() => addMail(x.m))); if (rng.chance(0.55)) { const a = ambientMail(rng, S); if (a) wait(9).then(() => addMail(a)); }
+    const e = eventFor(rng, S); if (!e) { await wait(1.2); return; } if (e.sound) audio.play(e.sound); if (e.factoryMood) W.factory.setMood?.(e.factoryMood); await sayLines(e.lines.map(l => ({ who: 'sys', ...l }))); if (e.mail) addMail(e.mail); if (e.factoryMood) wait(5).then(() => W.factory.setMood?.('norm'));
   }
   async function run(sex) {
-    S = Object.assign(startState(rng, sex) ?? {}, { mails: [], log: [], hour: 9, marks: Array(SHIFT).fill('') }); S.player = { ...(S.player ?? {}), name: W.player.name, sex }; S.used ??= []; ui.setDots(S.marks); introMails(S).reverse().forEach(m => addMail(m, true)); W.desk.setNameplate?.(W.player.name); await stage.setView('main', 1.6); audio.play('mail');
+    S = Object.assign(startState(rng, sex, loadPrev()), { mails: [], log: [], later: [], hour: 9, marks: Array(SHIFT).fill('') }); S.player = { name: W.player.name, sex }; ui.setDots(S.marks); introMails(S).reverse().forEach(m => addMail(m, true)); W.desk.setNameplate?.(W.player.name); await stage.setView('main', 1.6); audio.play('mail');
     for (let i = 0; i < SHIFT; i++) { await candidate(i); await between(i); }
-    W.decor.onEvent('dayEnd'); audio.music('end'); audio.play('fanfare'); const r = dayReport(S); ui.showHud(false); ui.overlay('ov-paper', box => reportWindow(box, r, S, W.playerPhoto, () => location.reload()), { closable: false });
+    savePrev(S); await choose([{ id: 'end', label: 'Сдать смену', kind: 'main' }, { id: 'mail', label: 'Дочитать почту', kind: 'quiet' }], '18:00').then(async id => { if (id === 'mail') await openMail(); }); W.decor.onEvent('dayEnd'); audio.music('end'); audio.play('fanfare'); const r = dayReport(S); ui.showHud(false); ui.overlay('ov-paper', box => reportWindow(box, r, S, W.playerPhoto, () => location.reload()), { closable: false });
   }
   return {
     run, openMail, openResume, get state() { return S; }, get current() { return cur; },
