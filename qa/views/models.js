@@ -1,0 +1,3 @@
+// Все модели на столе в ряд; --arg=имя показывает одну крупно (центр в 0,0,0).
+import { SPEC, model } from '../../src/core/models.js'; import { mat } from '../../src/world/mats.js'; import { box } from '../../src/core/kit.js'; import { preview } from './_base.js';
+preview(({ scene, arg }) => { box(6, 0.02, 4, mat('plaster'), { pos: [0, -0.011, 0], parent: scene }); if (arg) { scene.add(model(arg)); return; } let x = -2; for (const n in SPEC) { const m = model(n); m.position.x = x + SPEC[n][0] / 2; x += SPEC[n][0] + 0.08; scene.add(m); } }, { view: { pos: [0, 1.2, 2.6], target: [0, 0.3, 0], fov: 50, hw: 0.1 } });

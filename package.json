@@ -1,0 +1,23 @@
+{
+  "name": "minichocohr",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Отдел кадров завода правых палочек ТВИПС: шуточная 3D-миниатюра на three.js, PWA",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "serve": "node tools/serve.mjs",
+    "test": "node --test qa/",
+    "shot": "node tools/shot.mjs",
+    "deploy": "node tools/deploy.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/dela-gothic-one": "^5.3.1",
+    "@fontsource/golos-text": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
+  }
+}
