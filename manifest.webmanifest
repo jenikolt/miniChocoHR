@@ -1,0 +1,11 @@
+{
+  "id": "./", "name": "ТВИПС: отдел кадров", "short_name": "ТВИПС HR", "lang": "ru",
+  "description": "Шуточная 3D-миниатюра про отдел кадров завода правых палочек.",
+  "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
+  "background_color": "#35190e", "theme_color": "#35190e", "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
