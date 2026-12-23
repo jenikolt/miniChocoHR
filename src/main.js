@@ -15,7 +15,8 @@ const nextFrame = () => new Promise(r => setTimeout(r, 0));
 async function boot() {
   const params = new URLSearchParams(location.search), canvas = document.getElementById('c'), stage = createStage(canvas), audio = createAudio();
   const ctx = { stage, scene: stage.scene, audio, rng: makeRng(), seed: +params.get('seed') || (Math.random() * 2 ** 31) | 0, channel: params.get('channel') || undefined, tween: tw.tween, to: tw.to, wait: tw.wait, ease: tw.ease }, ui = createUI(ctx), W = {};
-  ctx.say = t => ui.say(t); ctx.emit = (e, d) => { if (e === 'lamp') W.lights?.lampOn(d); };
+  ctx.say = t => ui.say(t.replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, m, f) => (ctx.sex === 'f' ? f : m))); // [м|ж] — род игрока
+  ctx.emit = (e, d) => { if (e === 'lamp') W.lights?.lampOn(d); };
   await Promise.all(['16px "Dela Gothic One"', '16px "Golos Text"', '600 16px "Golos Text"', '600 16px Caveat'].map(f => document.fonts.load(f, 'Аa')));
   await loadTextures(); await loadModels(); await nextFrame();
   for (const [k, make] of [['room', createRoom], ['factory', createFactory], ['decor', createDecor], ['desk', createDesk], ['tests', createTests], ['lights', createLights]]) { W[k] = make(ctx); ctx.scene.add(W[k].group); await nextFrame(); }
@@ -37,7 +38,7 @@ async function boot() {
   stage.renderer.compile(stage.scene, stage.camera); stage.start(); const bootEl = document.getElementById('boot'); bootEl.style.opacity = 0; setTimeout(() => bootEl.remove(), 500);
   if (params.has('debug')) window.GAME = { ctx, W, ui, flow, stage };
   ui.onPick = () => { audio.unlock(); audio.music('day'); audio.ambience(0.4); audio.play('stampOk'); };
-  const sex = await titleScreen(ui, photos); W.playerPhoto = photos[sex]; W.player = createPlayer(ctx, sex); ctx.scene.add(W.player.root); ui.showHud(true); picking.enable(true); await flow.run(sex);
+  const sex = await titleScreen(ui, photos); ctx.sex = sex; W.playerPhoto = photos[sex]; W.player = createPlayer(ctx, sex); ctx.scene.add(W.player.root); ui.showHud(true); picking.enable(true); await flow.run(sex);
 }
 boot().catch(e => { console.error(e); const m = document.getElementById('bootmsg'); if (m) m.textContent = 'Конвейер встал. Обновите страницу.'; });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

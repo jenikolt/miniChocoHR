@@ -10,7 +10,7 @@ export function createPicking(ctx, canvas, { onUse, tip }) {
   const setHover = (h, e) => { hover = h?.item ?? null; canvas.style.cursor = hover ? 'pointer' : 'grab'; tip(hover ? { text: hover.label, x: e.clientX, y: e.clientY } : null); };
   canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, moved: false }; canvas.setPointerCapture?.(e.pointerId); });
   canvas.addEventListener('pointermove', e => {
-    if (down) { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) down.moved = true; if (down.moved && enabled) { ctx.stage.drag(-(e.clientX - down.px), -(e.clientY - down.py)); setHover(null); } down.px = e.clientX; down.py = e.clientY; }
+    if (down) { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) down.moved = true; if (down.moved && enabled) { ctx.stage.drag(e.clientX - down.px, e.clientY - down.py); setHover(null); } down.px = e.clientX; down.py = e.clientY; }
     else if (enabled && e.pointerType === 'mouse' && e.timeStamp - lastHover > 60) { lastHover = e.timeStamp; setHover(hit(e.clientX, e.clientY), e); }
   });
   const up = e => { const d = down; down = null; if (!d || d.moved || !enabled || e.type === 'pointercancel') return; const h = hit(e.clientX, e.clientY); if (h) { if (e.pointerType !== 'mouse') { tip({ text: h.item.label, x: e.clientX, y: e.clientY - 30 }); ctx.wait(1.1).then(() => tip(null)); } onUse(h.item, h.point); } };

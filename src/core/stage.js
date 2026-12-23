@@ -10,7 +10,7 @@ export const VIEWS = {
   door: { pos: [0, 1.42, 0.44], target: [0.8, 1.05, -3.2], fov: 54, hw: 0.85 },
   laptop: { pos: [-0.36, 1.1, 0.12], target: [-0.45, 0.875, -0.5], fov: 40, hw: 0.2 },
   tray: { pos: [0.1, 1.2, -0.1], target: [0.13, 0.82, -0.735], fov: 42, hw: 0.26 },
-  desk: { pos: [0.12, 1.42, 0.2], target: [0.12, 0.76, -0.42], fov: 52, hw: 0.42 },
+  desk: { pos: [0.12, 1.36, 0.02], target: [0.12, 0.76, -0.56], fov: 52, hw: 0.42 },
 };
 export function createStage(canvas, { fpsMax = 60, fpsIdle = 30 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -57,7 +57,7 @@ export function createStage(canvas, { fpsMax = 60, fpsIdle = 30 } = {}) {
   addEventListener('resize', resize); resize(); setView('title', 0);
   return {
     renderer, scene, camera, updaters, beforeRender, look, setView, wake, start, stop, step,
-    drag(dx, dy) { look.tx = THREE.MathUtils.clamp(look.tx - dx * 0.0032, -look.limX, look.limX); look.ty = THREE.MathUtils.clamp(look.ty - dy * 0.0032, -look.limY, look.limY); wake(); },
+    drag(dx, dy) { look.tx = THREE.MathUtils.clamp(look.tx - dx * 0.0024, -look.limX, look.limX); look.ty = THREE.MathUtils.clamp(look.ty - dy * 0.0024, -look.limY, look.limY); wake(); },
     recenter() { look.tx = look.ty = 0; wake(1); }, shake: s => { shake = Math.max(shake, s); wake(); },
     /** Мировая точка → пиксели экрана {x, y, behind} */
     project(v) { const p = v.clone().project(camera); return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight, behind: p.z > 1 }; },

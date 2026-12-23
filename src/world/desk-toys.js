@@ -13,7 +13,7 @@ export function buildMug({ root, add, rng, fx }) {
   const cocoa = dynamic(cyl(1, 1, 0.002, mat('choco_wet'), { seg: 28, parent: g, cast: false })); let level = 3;
   const setLevel = k => { cocoa.position.y = 0.022 + 0.062 * k; cocoa.scale.set(0.031 + 0.003 * k, 1, 0.031 + 0.003 * k); cocoa.visible = k > 0.02; }; setLevel(1);
   const sips = picker(rng, ['Какао. 60 процентов удовольствия, 40 процентов отчётности.', 'М-м. Сварено из забракованных левых. Пусть искупают.', 'Горячо! Производственная травма языка, лёгкая.', 'Глоток вдохновения. Норма: три глотка на кандидата.', 'Усы из какао. Для солидности.']);
-  const fills = picker(rng, ['Кружка наполнилась сама. Трубопровод «Цех — Кадры», 1974 год.', 'Долил из служебного крана. Кран не спрашивает.', 'Автодолив. Лучшее изобретение завода после обеда.']);
+  const fills = picker(rng, ['Кружка наполнилась сама. Трубопровод «Цех — Кадры», 1974 год.', '[Долил|Долила] из служебного крана. Кран не спрашивает.', 'Автодолив. Лучшее изобретение завода после обеда.']);
   const home = g.position.clone(); let steam = 0;
   add('mug', 'Глотнуть какао', [0.12, 0.1, 0.1], [0.4, 0, -0.2], async ctx => {
     if (!level) { ctx.audio.play('drip'); ctx.say(fills()); await ctx.tween(1.3, k => setLevel(k)); level = 3; return; }
@@ -60,7 +60,7 @@ export function buildCactus({ root, add, rng, fx }) {
   };
   blob(0.03, 0.045, 0, 0.038, 0); blob(0.0135, 0.022, 0.034, 0.05, 0.004, [0, 0, -0.55]); blob(0.011, 0.018, -0.03, 0.056, 0.006, [0, 0, 0.6]);
   const fl = group({ pos: [0.004, 0.082, 0.004], rot: [0.25, 0, -0.1] }); for (let i = 0; i < 7; i++) sphere(0.0078, mat('plastic_red'), { seg: 10, rings: 7, scale: [1, 0.35, 0.5], pos: [Math.cos(i * 0.9) * 0.008, 0.002, Math.sin(i * 0.9) * 0.008], rot: [0, -i * 0.9, 0.35], parent: fl, cast: false }); sphere(0.0042, mat('caramel'), { seg: 10, rings: 7, pos: [0, 0.004, 0], parent: fl, cast: false }); c.add(fl); dyn(c);
-  const says = picker(rng, ['Ай. Кактус тоже рад.', 'Кактус вырос на 0,3 мм. Быстрее карьеры стажёра.', 'Гладить строго по часовой. Он правозакрученный.', 'Единственный в отделе, кто не просит отпуск.', 'Погладил. Пять иголок в плюс, один палец в минус.', 'Поливать какао нельзя. Один раз полили, потребовал оклад.']);
+  const says = picker(rng, ['Ай. Кактус тоже рад.', 'Кактус вырос на 0,3 мм. Быстрее карьеры стажёра.', 'Гладить строго по часовой. Он правозакрученный.', 'Единственный в отделе, кто не просит отпуск.', '[Погладил|Погладила]. Пять иголок в плюс, один палец в минус.', 'Поливать какао нельзя. Один раз полили, потребовал оклад.']);
   add('cactus', 'Погладить кактус', [0.1, 0.16, 0.1], [0, 0, 0], async ctx => {
     ctx.audio.play('squeak', { rate: 1.3 }); await ctx.tween(0.18, k => c.scale.set(1 + 0.12 * k, 1 - 0.2 * k, 1 + 0.12 * k)); ctx.audio.play('boing'); ctx.say(says()); for (let i = 0; i < 5; i++) fx.puff(-0.715 + rng.float(-0.03, 0.03), 0.14, -0.47, rng.float(-0.03, 0.03), rng.float(0.05, 0.1), 0.02, 0.012, 0.004, 1, '#ff7a5a');
     await ctx.tween(0.9, k => { const b = Math.exp(-4 * k) * Math.cos(k * 22); c.scale.set(1 + 0.12 * b, 1 - 0.2 * b, 1 + 0.12 * b); c.rotation.z = 0.16 * Math.exp(-3 * k) * Math.sin(k * 18); }, ctx.ease.linear); c.scale.setScalar(1); c.rotation.z = 0;
@@ -102,6 +102,6 @@ export function drawProtractor(g, w, h, { bg = 'rgba(255,214,120,.62)', title = 
 }
 export function buildProtractor({ root, add, rng }) {
   const p = dynamic(group({ pos: [-0.105, 0.0025, -0.5], rot: [0, 0.18, 0], parent: root })); p.rotation.order = 'YXZ'; card(0.17, 0.095, canvasMat(512, 286, (g, w, h) => drawProtractor(g, w, h), { transparent: true, roughness: 0.25, double: true }), { rot: [-Math.PI / 2, 0, 0], parent: p, cast: false });
-  const says = picker(rng, ['Правомер показывает: стол отклонился на 0,2° влево. Подложил бумажку.', 'Прибор поверен в 1974 году. С тех пор ему верят на слово.', 'Измерил свою правоту. Зашкаливает.', 'Правда где-то посередине. Но нам правее.', 'Ноль градусов — палочка. Пять — повод для беседы. Десять — конкурент.']);
+  const says = picker(rng, ['Правомер показывает: стол отклонился на 0,2° влево. [Подложил|Подложила] бумажку.', 'Прибор поверен в 1974 году. С тех пор ему верят на слово.', '[Измерил|Измерила] свою правоту. Зашкаливает.', 'Правда где-то посередине. Но нам правее.', 'Ноль градусов — палочка. Пять — повод для беседы. Десять — конкурент.']);
   add('protractor', 'Измерить правоту', [0.16, 0.06, 0.1], [-0.105, 0, -0.5], async ctx => { ctx.audio.play('whoosh', { gain: 0.5 }); await ctx.tween(0.35, k => { p.position.y = 0.0025 + 0.1 * k; p.rotation.x = 1.0 * k; }, ctx.ease.out); await ctx.tween(0.9, k => { p.rotation.z = 0.5 * Math.sin(k * 14) * (1 - k); }, ctx.ease.linear); ctx.audio.play('beep'); ctx.say(says()); await ctx.wait(0.7); await ctx.tween(0.3, k => { p.position.y = 0.0025 + 0.1 * (1 - k); p.rotation.x = 1.0 * (1 - k); }, ctx.ease.in); ctx.audio.play('click'); });
 }
