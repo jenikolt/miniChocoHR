@@ -8,7 +8,7 @@ export function portrait(stage, person, w = 240, h = 300, bg = '#a9c6b8') {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(bg); scene.environment = stage.scene.environment; scene.environmentIntensity = 0.45;
   const key = new THREE.DirectionalLight('#fff1dc', 2.6); key.position.set(0.8, 2.6, 2.2); scene.add(key, new THREE.HemisphereLight('#fff4e4', '#8a6a55', 1.1));
   const parent = person.group.parent, p0 = person.group.position.clone(), r0 = person.group.rotation.clone(); person.group.position.set(0, 0, 0); person.group.rotation.set(0, 0, 0); scene.add(person.group); person.update(0.016, 0); scene.updateMatrixWorld(true);
-  const a = person.headAnchor.getWorldPosition(new THREE.Vector3()), cam = new THREE.PerspectiveCamera(24, w / h, 0.1, 10); cam.position.set(0.12, a.y - 0.2, 1.35); cam.lookAt(0, a.y - 0.24, 0);
+  const a = person.headAnchor.getWorldPosition(new THREE.Vector3()), cam = new THREE.PerspectiveCamera(24, w / h, 0.1, 10); cam.position.set(0.12, a.y - 0.24, 1.35); cam.lookAt(0, a.y - 0.29, 0);
   const rt = new THREE.WebGLRenderTarget(w, h, { samples: 4, type: THREE.UnsignedByteType }); rt.texture.colorSpace = THREE.SRGBColorSpace; const R = stage.renderer; R.setRenderTarget(rt); R.render(scene, cam);
   const px = new Uint8Array(w * h * 4); R.readRenderTargetPixels(rt, 0, 0, w, h, px); R.setRenderTarget(null); rt.dispose(); key.dispose();
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), img = g.createImageData(w, h);

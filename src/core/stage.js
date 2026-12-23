@@ -21,14 +21,14 @@ export function createStage(canvas, { fpsMax = 60, fpsIdle = 30 } = {}) {
   const camera = new THREE.PerspectiveCamera(50, 1, 0.03, 40);
   const pos = new THREE.Vector3(), tgt = new THREE.Vector3(), q = new THREE.Vector3(); let fov = 50, hw = 0.6, move = null, viewName = '';
   const look = { x: 0, y: 0, tx: 0, ty: 0, limX: 0.75, limY: 0.4 }; let shake = 0, time = 0;
-  let shadowTick = 0; let dpr = Math.min(devicePixelRatio || 1, 2), slow = 0, activeUntil = 0;
+  let shadowTick = 0, speed = 1; let dpr = Math.min(devicePixelRatio || 1, 2), slow = 0, activeUntil = 0;
   const updaters = new Set(), beforeRender = new Set();
 
   function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; wake(); }
   function wake(s = 0.5) { activeUntil = Math.max(activeUntil, time + s); }
   function setView(name, dur = 0.9) {
     const v = typeof name === 'string' ? VIEWS[name] : name; viewName = typeof name === 'string' ? name : 'custom'; move?.cancel();
-    const p0 = pos.clone(), t0 = tgt.clone(), f0 = fov, h0 = hw, p1 = new THREE.Vector3(...v.pos), t1 = new THREE.Vector3(...v.target);
+    const low = name === 'laptop' && innerHeight < 480; const p0 = pos.clone(), t0 = tgt.clone(), f0 = fov, h0 = hw, p1 = new THREE.Vector3(...v.pos), t1 = new THREE.Vector3(...v.target); if (low) t1.y -= 0.075; // низкий экран: поднимаем ноутбук над кнопками
     const set = k => { pos.lerpVectors(p0, p1, k); tgt.lerpVectors(t0, t1, k); fov = f0 + (v.fov - f0) * k; hw = h0 + (v.hw - h0) * k; };
     look.tx = look.ty = 0; if (!dur) { set(1); return Promise.resolve(true); } return (move = tween(dur, set, ease.inOut));
   }
@@ -41,13 +41,13 @@ export function createStage(canvas, { fpsMax = 60, fpsIdle = 30 } = {}) {
     camera.fov = Math.min(Math.max(fov, need), 88); camera.updateProjectionMatrix();
   }
   let last = performance.now(), acc = 0, raf = 0, running = false;
-  function step(dt) { time += dt; updateTweens(dt); for (const f of updaters) f(dt, time); applyCamera(dt); for (const f of beforeRender) f(renderer, dt);
+  function step(dt, draw = true) { time += dt; updateTweens(dt); for (const f of updaters) f(dt, time); applyCamera(dt); if (!draw) return; for (const f of beforeRender) f(renderer, dt);
     // Тени: при движении через кадр, в покое раз в 6 кадров — это почти половина вызовов отрисовки
     if (shadowTick++ % (tweensActive() || time < activeUntil ? 2 : 6) === 0) renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }
   function frame(now) {
     raf = requestAnimationFrame(frame); const dt = (now - last) / 1000; last = now; acc += dt;
     const cap = tweensActive() || time < activeUntil ? fpsMax : fpsIdle; if (acc < 1 / cap - 0.003) return;
-    const d = Math.min(acc, 0.1); if (cap === fpsMax && acc < 0.3) adapt(acc); acc = 0; step(d);
+    const d = Math.min(acc, 0.1); if (cap === fpsMax && acc < 0.3) adapt(acc); acc = 0; for (let i = 0; i < speed; i++) step(d, i === speed - 1);
   }
   // Кадр стабильно дольше 28 мс — снижаем разрешение ступенями.
   function adapt(d) { slow = d > 0.028 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 45 && dpr > 0.9) { dpr = Math.max(0.85, dpr * 0.82); slow = 0; resize(); } }
@@ -61,6 +61,6 @@ export function createStage(canvas, { fpsMax = 60, fpsIdle = 30 } = {}) {
     recenter() { look.tx = look.ty = 0; wake(1); }, shake: s => { shake = Math.max(shake, s); wake(); },
     /** Мировая точка → пиксели экрана {x, y, behind} */
     project(v) { const p = v.clone().project(camera); return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight, behind: p.z > 1 }; },
-    get view() { return viewName; }, get time() { return time; }, get dpr() { return dpr; }, get fps() { return { fpsMax, fpsIdle }; }, setCaps(a, b) { fpsMax = a; fpsIdle = b; },
+    get view() { return viewName; }, get time() { return time; }, get dpr() { return dpr; }, get fps() { return { fpsMax, fpsIdle }; }, setSpeed(n) { speed = n; }, setCaps(a, b) { fpsMax = a; fpsIdle = b; },
   };
 }

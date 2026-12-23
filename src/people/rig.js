@@ -13,11 +13,11 @@ export const bi = (n, s) => BI[n + (s > 0 ? 'L' : 'R')];
 /** Все размеры человека в метрах относительно тазобедренной точки. */
 export function metrics(look, face) {
   const H = look.height, b = look.build, f = look.sex === 'f', bar = look.outfit.type === 'bar', M = { H, f };
-  M.T = 0.305 * H; M.N = 0.045; M.headTop = face.top; M.hipY = H - M.T - M.N - M.headTop; M.ankle = 0.075;
+  M.T = 0.305 * H; M.N = 0.045; M.hk = 1.22; M.headTop = face.top * M.hk; M.hipY = H - M.T - M.N - M.headTop; M.ankle = 0.075;
   M.shoulder = (f ? 0.188 : 0.205) * (0.55 + 0.45 * H / 1.72) + b.shoulder; M.limb = b.limb;
-  M.armR = 0.05 * b.limb; M.jx = M.shoulder - M.armR * 0.5; M.jy = 0.835 * M.T; if (bar) { M.jx = 0.232; M.jy = 0.70 * M.T; }
+  M.armR = 0.05 * b.limb; M.jx = M.shoulder - M.armR * 0.5; M.jy = 0.79 * M.T; if (bar) { M.jx = 0.232; M.jy = 0.70 * M.T; }
   M.up = 0.157 * H; M.fore = 0.142 * H; M.hand = (f ? 1.08 : 1.2) * (0.6 + 0.4 * H / 1.75);
-  M.hip = (f ? 0.158 : 0.148) + b.hip + Math.max(0, b.belly) * 0.022; M.waist = (f ? 0.122 : 0.136) + b.shoulder * 0.4 + Math.max(0, b.belly) * 0.05 + Math.min(0, b.belly) * 0.02; M.chest = lerp(M.waist, M.shoulder, 0.62);
+  M.hip = (f ? 0.158 : 0.148) + b.hip + Math.max(0, b.belly) * 0.03; M.waist = (f ? 0.122 : 0.136) + b.shoulder * 0.4 + Math.max(0, b.belly) * 0.064 + Math.min(0, b.belly) * 0.02; M.chest = lerp(M.waist, M.shoulder, 0.62);
   M.belly = b.belly; M.bust = b.bust; M.thighR = 0.08 * lerp(1, b.limb, 0.8); M.legX = M.hip * 0.53; M.neckR = (f ? 0.044 : 0.053) * lerp(1, b.limb, 0.6);
   M.thigh = (M.hipY - M.ankle) * 0.5; M.shin = M.thigh; M.seat = 0.46 + M.thighR + 0.012; M.face = face;
   return M;
@@ -42,7 +42,7 @@ export function makeRig(M) {
   const parent = n => { if (n in TREE) return TREE[n]; const s = n.slice(-1), p = LIMB[n.slice(0, -1)]; return p in TREE ? p : p + s; };
   const inv = [];
   for (const n of NAMES) { const p = parent(n); if (p) B[p].add(B[n]); B[n].position.copy(abs[n]); if (p) B[n].position.sub(abs[p]); inv.push(new THREE.Matrix4().makeTranslation(-abs[n].x, -abs[n].y, -abs[n].z)); }
-  return { M, B, bones, abs, skeleton: new THREE.Skeleton(bones, inv), off: n => B[n].position.clone() };
+  B.head.scale.setScalar(M.hk); return { M, B, bones, abs, skeleton: new THREE.Skeleton(bones, inv), off: n => B[n].position.clone() };
 }
 
 // ---- Поза ----

@@ -95,7 +95,7 @@ SOUNDS = click, paper, paperSlide, stampOk, stampNo, knock, doorOpen, doorClose,
 Модели из `SPEC` в `models.js`.
 
 ### Геймдизайнер — `src/content/*.js`, `qa/content.test.mjs`, `docs/GAME.md`
-Чистые функции без three.js и DOM. Проверка: `node --test qa/`.
+Чистые функции без three.js и DOM. Проверка: `npm test`.
 ```js
 VACANCIES = [{id, title, short, duty, stat}] // id: melter топильщик шоколада, taster дегустатор, painter раскрашиватель этикеток, sifter проверяльщик сыпучести вафли, straight проверяльщик степени правости палочки, robot настройщик программ робота-отбраковщика слишком левых палочек
 Line = {text, mood?, gesture?, who?:'cand'|'me'|'sys'}      // text ≤ 140 знаков

@@ -14,7 +14,7 @@ export function createScreen(ctx, meshScreen) {
   });
   const clip = (g, s, max) => { if (g.measureText(s).width <= max) return s; while (s && g.measureText(s + '…').width > max) s = s.slice(0, -1); return s + '…'; };
   const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }); meshScreen.material = mat; meshScreen.castShadow = false;
-  const setMap = t => { mat.map = t; mat.needsUpdate = true; };
+  const setMap = t => { mat.map = t; mat.toneMapped = t !== tex; /* видео приходит в линейном цвете, холст уже готовый */ mat.needsUpdate = true; };
   return {
     mail(list) { mails = list; if (mode === 'call') return; mode = 'mail'; setMap(tex); tex.redraw(); },
     ring(name) { mode = 'ring'; caller = name; setMap(tex); tex.redraw(); }, call(t) { mode = 'call'; setMap(t); }, idle() { mode = 'mail'; setMap(tex); tex.redraw(); },

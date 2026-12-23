@@ -99,7 +99,7 @@ export const at4 = (p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1]) => new THREE.Ma
 
 /** Один шейдер на всех: шероховатость, металл и «кожа» берутся из вершин. */
 export function personMat(map) {
-  const m = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 1, metalness: 1, side: THREE.FrontSide }); m.name = 'person';
+  const m = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 1, metalness: 1, side: THREE.DoubleSide }); m.name = 'person';
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aux; varying vec3 vAux;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAux = aux;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAux;')

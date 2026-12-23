@@ -24,7 +24,7 @@ const title = (v, need, b) => { const t = el('b', '', v.short, b); if (need?.inc
 export function decisionWindow(box, c, clues, vacancies, tested, need, close) {
   box.classList.add('decision'); el('h2', '', `Куда ${c.sex === 'f' ? 'её' : 'его'}?`, box); el('p', 'goal', `${c.name}. Просится: ${vacancies.find(v => v.id === c.applied).title}.`, box);
   const n = el('ul', 'clues', null, box); if (!clues.length) el('li', '', 'Заметок нет. Решайте сердцем и печатью.', n); clues.forEach(k => el('li', k.good ? 'good' : 'bad', k.text, n));
-  const g = el('div', 'vac', null, box); vacancies.forEach(v => { const b = button(v.id === c.applied ? 'asked' : '', null, () => close({ type: 'hire', vacancy: v.id }), g); title(v, need, b); el('span', '', v.duty, b); if (tested?.vacancy === v.id) el('em', '', tested.caption, b); });
+  const g = el('div', 'vac', null, box); vacancies.forEach(v => { const b = button(v.id === c.applied ? 'asked' : '', null, () => close({ type: 'hire', vacancy: v.id }), g); title(v, need, b); el('span', '', v.duty, b); if (tested?.vacancy === v.id) el('em', tested.score >= 0.6 ? '' : 'bad', tested.caption, b); });
   const row = el('div', 'rejects', null, box); button('btn no', 'Отказать', () => close({ type: 'reject' }), row); button('btn', 'Вы из-за забора!', () => close({ type: 'accuse' }), row);
 }
 export function testWindow(box, vacancies, applied, need, close) {

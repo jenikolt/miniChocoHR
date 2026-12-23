@@ -1,5 +1,5 @@
 // Случайная внешность. Результат — простой JSON: одинаковое зерно даёт одинакового человека.
-const SKINS = ['#f3cdb0', '#eebf9d', '#e6b08a', '#d99f77', '#c68a60', '#a96c46', '#8a5535', '#6b3f28'];
+const SKINS = ['#eebd9c', '#e9b18b', '#dfa47b', '#d29468', '#c68a60', '#a96c46', '#8a5535', '#6b3f28'];
 const HAIR = ['#2a1b14', '#3a2417', '#573320', '#7a4a28', '#a8682f', '#c9954a', '#dfb976', '#8f3b1e', '#b5532a'];
 const GREY = ['#b9b4ac', '#d8d4cb', '#97928b'];
 const EYES = ['#5b3a1e', '#3c2716', '#6f7f3a', '#3f7a5a', '#3f72a8', '#5f8fb0', '#7a6a4a'];
@@ -34,7 +34,7 @@ export function randomLook(rng, { sex, age, archetype } = {}) {
   const r = rng.fork(); sex ??= r.chance(0.5) ? 'f' : 'm'; const f = sex === 'f', type = TYPES[archetype] ? archetype : 'ordinary', t = TYPES[type](r, f);
   if (t.age) age = age == null ? r.int(...t.age) : Math.max(age, type === 'granny' || type === 'veteran' ? 56 : 0); age ??= r.int(20, 66);
   const old = Math.max(0, Math.min(1, (age - 42) / 30)), kind = r.weighted([['slim', 3], ['sturdy', 2], ['round', 2], ['lanky', 1.5], ['normal', 3]]);
-  const B = { slim: [-0.014, -0.25, 0.92], sturdy: [0.022, 0.1, 1.12], round: [0.004, 0.95, 1.1], lanky: [-0.01, -0.35, 0.88], normal: [0, 0.05, 1] }[kind], tb = t.build ?? {};
+  const B = { slim: [-0.018, -0.3, 0.86], sturdy: [0.034, 0.15, 1.2], round: [0.006, 1.25, 1.16], lanky: [-0.02, -0.4, 0.8], normal: [0, 0.05, 1] }[kind], tb = t.build ?? {};
   const height = t.height ? t.height + r.float(-0.02, 0.04) : Math.min(1.99, Math.max(1.52, (f ? 1.65 : 1.77) + r.float(-0.08, 0.08) + (kind === 'lanky' ? 0.13 : kind === 'round' ? -0.05 : 0)));
   const skinI = r.weighted(SKINS.map((s, i) => [i, [3, 4, 4, 3, 2, 1.5, 1, 1][i]])), dark = skinI >= 4;
   const natural = dark ? HAIR[r.int(0, 2)] : r.pick(HAIR), greyK = type === 'granny' || type === 'veteran' ? 1 : r.chance(old * 0.9) ? 1 : 0;
@@ -44,10 +44,10 @@ export function randomLook(rng, { sex, age, archetype } = {}) {
   const main = t.c?.main ?? r.pick({ suit: PAL.suit, sweater: PAL.knit, cardigan: PAL.knit, vest: PAL.knit, hoodie: PAL.bright, track: PAL.bright, dress: PAL.dress, blouse: PAL.shirt, shirt: PAL.shirt, plaid: ['#b5402e', '#3f7a6a', '#c98330', '#4b6a94'], smock: ['#7f9fb0', '#c8b48a', '#8fa88a'], overalls: ['#39618a', '#c4762c', '#4d7a68'], pajama: ['#8fb0c4', '#d9a7a0', '#b7c99a'], trench: ['#b59a6a', '#8d8168'] }[t.outfit] ?? PAL.suit);
   return {
     v: 1, seed: r.int(1, 1e9), sex, age, archetype: type, height: +height.toFixed(3), kind,
-    build: { shoulder: B[0] + (tb.shoulder ?? 0) + (f ? -0.02 : 0) + r.float(-0.006, 0.006), belly: Math.max(B[1], -0.35) * (tb.belly != null ? 0.4 : 1) + (tb.belly ?? 0) + old * 0.12, limb: B[2] * (f ? 0.92 : 1), hip: f ? 0.012 : 0, bust: f ? r.float(0.6, 1.1) : 0 },
+    build: { shoulder: B[0] + (tb.shoulder ?? 0) + (f ? -0.02 : 0) + r.float(-0.006, 0.006), belly: Math.max(B[1], -0.4) * (tb.belly != null ? 0.4 : 1) + (tb.belly ?? 0) + old * 0.12, limb: B[2] * (f ? 0.92 : 1), hip: f ? 0.012 : 0, bust: f ? r.float(0.6, 1.1) : 0 },
     skin: SKINS[skinI], dark,
     face: {
-      w: r.float(0.94, 1.07) * (kind === 'round' ? 1.06 : kind === 'lanky' ? 0.94 : 1), h: r.float(0.94, 1.06) * (kind === 'lanky' ? 1.06 : 1), jaw: r.float(0.8, 1.1) * (f ? 0.9 : 1.06), chin: r.float(0.5, 1.3) * (f ? 0.8 : 1.1), cheek: r.float(0.6, 1.2) * (kind === 'round' ? 1.3 : 1),
+      w: r.float(0.94, 1.07) * (kind === 'round' ? 1.06 : kind === 'lanky' ? 0.94 : 1), h: r.float(0.94, 1.06) * (kind === 'lanky' ? 1.06 : 1), jaw: r.float(0.85, 1.1) * (f ? 0.94 : 1.04), chin: r.float(0.5, 1.3) * (f ? 0.8 : 1.1), cheek: r.float(0.6, 1.2) * (kind === 'round' ? 1.3 : 1),
       nose: type === 'spy' ? 'long' : r.pick(NOSES), noseSize: r.float(0.85, 1.2) * (f ? 0.88 : 1.08), eye: r.float(0.92, 1.1) * (f ? 1.06 : 0.97), gap: r.float(0.95, 1.08), tilt: r.float(-0.08, 0.14), eyeColor: dark ? r.pick(EYES.slice(0, 2)) : r.pick(EYES),
       lip: f ? r.float(0.8, 1.25) : r.float(0.35, 0.7), lipstick: f && r.chance(0.6) ? r.pick(['#b5333a', '#c4544f', '#a63a5a', '#c96a5c']) : null, brow: f ? r.float(0.55, 0.85) : r.float(0.9, 1.6) * (1 + old * 0.4), browArch: r.float(-0.4, 1), ears: r.float(0.85, 1.25) * (f ? 0.88 : 1.02),
       freckles: !dark && r.chance(0.22) ? 1 : 0, blush: r.float(0.3, 1) * (f ? 1.1 : 0.8), old, stubble: beard === 'stubble' ? 1 : f ? 0 : r.float(0, 0.35), shadow: f && r.chance(0.5) ? r.pick(['#8a6f9c', '#7fa39a', '#a8705a']) : null, sleepy: t.sleepy ?? 0, mole: r.chance(0.18) ? 1 : 0,
