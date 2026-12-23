@@ -1,0 +1,3 @@
+// Склеить снимки в один лист: node tools/sheet.mjs out.png ширина столбцов a.png b.png ...
+import sharp from 'sharp'; const [out, w, cols, ...f] = process.argv.slice(2), W = +w, C = +cols; const im = await Promise.all(f.map(x => sharp(x).resize(W).png().toBuffer({ resolveWithObject: true }))), H = Math.max(...im.map(i => i.info.height));
+await sharp({ create: { width: W * C, height: H * Math.ceil(f.length / C), channels: 3, background: '#000' } }).composite(im.map((i, n) => ({ input: i.data, left: n % C * W, top: Math.floor(n / C) * H }))).png().toFile(out);

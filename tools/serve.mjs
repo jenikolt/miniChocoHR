@@ -1,0 +1,4 @@
+// Локальный сервер готовой сборки: http://localhost:5190
+import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import path from 'node:path'; import { ROOT } from './bundle.mjs';
+const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webmanifest: 'application/manifest+json' }, port = +process.env.PORT || 5190;
+createServer(async (q, s) => { let u = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (u === '/') u = '/index.html'; if (u === '/sw.js') u = '/dist/sw.js'; const f = path.join(ROOT, u); if (!f.startsWith(ROOT)) { s.writeHead(403).end(); return; } try { const b = await readFile(f); s.writeHead(200, { 'content-type': (T[f.split('.').pop()] ?? 'application/octet-stream') + '; charset=utf-8', 'cache-control': 'no-store' }).end(b); } catch { s.writeHead(404).end('нет файла'); } }).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));

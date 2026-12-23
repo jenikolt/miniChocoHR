@@ -1,0 +1,7 @@
+// Иконки приложения из SVG: правая палочка в красной обёртке.
+import sharp from 'sharp'; import { ROOT } from './bundle.mjs'; process.chdir(ROOT);
+const svg = pad => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#d9902f"/><path d="M0 372C90 318 150 420 256 372S420 318 512 372V512H0Z" fill="#c5281f"/>
+<g transform="translate(256 256) scale(${pad}) rotate(14)"><rect x="20" y="-205" width="118" height="410" rx="40" fill="#35190e"/><rect x="32" y="-196" width="94" height="388" rx="34" fill="#6a381f"/><path d="M50-160c28 14 34 34 56 34M50-100c28 14 34 34 56 34M50-40c28 14 34 34 56 34" stroke="#9a5a35" stroke-width="13" stroke-linecap="round" fill="none"/>
+<path d="M12 28l16-14 16 14 16-14 16 14 16-14 16 14 16-14 22 14V178a32 32 0 0 1-32 32H44a32 32 0 0 1-32-32Z" fill="#fbf1dc"/><path d="M44 118l26 28 46-58" stroke="#1f5b48" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<g opacity=".5"><rect x="-138" y="-150" width="112" height="355" rx="38" fill="none" stroke="#35190e" stroke-width="10" stroke-dasharray="26 20"/></g></g></svg>`);
+for (const [n, s, p] of [['icon-192', 192, 0.96], ['icon-512', 512, 0.96], ['icon-maskable', 512, 0.74], ['apple-touch-icon', 180, 0.88]]) await sharp(svg(p), { density: 200 }).resize(s, s).flatten({ background: '#d9902f' }).png({ palette: true }).toFile(`icons/${n}.png`);

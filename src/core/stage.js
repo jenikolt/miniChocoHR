@@ -6,8 +6,8 @@ import { damp, ease, tween, tweensActive, updateTweens } from './tween.js';
 /** Виды камеры: hw — половина ширины (м), которая обязана попасть в кадр на расстоянии до target (спасает вертикальный телефон). */
 export const VIEWS = {
   title: { pos: [0.75, 1.5, 0.75], target: [-0.25, 1.05, -2.2], fov: 50, hw: 0.9 },
-  main: { pos: [0, 1.3, 0.42], target: [0, 0.98, -1.45], fov: 54, hw: 0.62 },
-  door: { pos: [0, 1.3, 0.42], target: [0.75, 1.12, -3.2], fov: 50, hw: 0.9 },
+  main: { pos: [0, 1.42, 0.44], target: [0, 0.88, -1.45], fov: 60, hw: 0.6 },
+  door: { pos: [0, 1.42, 0.44], target: [0.8, 1.05, -3.2], fov: 54, hw: 0.85 },
   laptop: { pos: [-0.36, 1.1, 0.12], target: [-0.45, 0.875, -0.5], fov: 40, hw: 0.2 },
   desk: { pos: [0.12, 1.42, 0.2], target: [0.12, 0.76, -0.42], fov: 52, hw: 0.42 },
 };
