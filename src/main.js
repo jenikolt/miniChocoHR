@@ -30,7 +30,7 @@ async function boot() {
 
   stage.renderer.compile(stage.scene, stage.camera); stage.start(); const bootEl = document.getElementById('boot'); bootEl.style.opacity = 0; setTimeout(() => bootEl.remove(), 500);
   if (params.has('debug')) window.GAME = { ctx, W, ui, flow, stage };
-  ui.onPick = () => { audio.unlock(); audio.music('day'); audio.ambience(0.5); audio.play('stampOk'); };
+  ui.onPick = () => { audio.unlock(); audio.music('day'); audio.ambience(0.4); audio.play('stampOk'); };
   const sex = await titleScreen(ui, photos); W.playerPhoto = photos[sex]; W.player = createPlayer(ctx, sex); ctx.scene.add(W.player.root); ui.showHud(true); picking.enable(true); await flow.run(sex);
 }
 boot().catch(e => { console.error(e); const m = document.getElementById('bootmsg'); if (m) m.textContent = 'Конвейер встал. Обновите страницу.'; });
