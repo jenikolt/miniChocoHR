@@ -39,7 +39,7 @@ export function createFlow(ctx, W, ui) {
 
   // ——— Появление кандидата
   async function enterByDoor(X) {
-    const { person } = X; audio.play('knock'); W.room.door.knock?.(); await stage.setView('door', 0.8); W.btnRes.disabled = true;
+    const { person } = X; W.room.door.knock(); await stage.setView('door', 0.8); W.btnRes.disabled = true;
     await choose([{ id: 'in', label: 'Войдите!', kind: 'main' }], 'Стучат'); person.group.position.set(1.45, 0, -5); person.group.rotation.y = 0; ctx.scene.add(person.group); X.live = true;
     await W.room.door.open(); X.walking = true; person.lookAt(stage.camera.position); await person.walk(PATH_IN); X.walking = false; W.room.door.close(); stage.setView('main', 1); await person.sit(W.room.seatAnchor); audio.play('chair');
     await sayLines(X.c.arrival); const g = person.gesture('giveResume'); await wait(0.45); const from = person.handAnchor.getWorldPosition(new THREE.Vector3()); await W.paper.deliver(from); await g;
